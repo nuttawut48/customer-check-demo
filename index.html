@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="description" content="ระบบตรวจสอบประวัติลูกค้าภายในร้าน (เวอร์ชันเดโม HTML5)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="เช็คลูกค้า">
+  <title>ระบบตรวจสอบรายชื่อลูกค้า (Demo)</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-elevated: #192234;
+      --surface-input: #0e1420;
+      --border: #253046;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(16, 185, 129, 0.4);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --warning-border: rgba(245, 158, 11, 0.4);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* Login View */
+    .login-screen {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 20px calc(24px + var(--safe-bottom));
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--danger);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .pill-demo {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      background: var(--surface-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    .input-field.with-right-btn {
+      padding-right: 46px;
+    }
+
+    .input-field.with-left-icon {
+      padding-left: 44px;
+    }
+
+    .input-left-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-dim);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .input-right-btn {
+      position: absolute;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .input-right-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s ease, opacity 0.15s ease, transform 0.06s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-warning-soft {
+      background: var(--warning-soft);
+      color: #fcd34d;
+      border: 1px solid var(--warning-border);
+    }
+
+    .btn-success-soft {
+      background: var(--success-soft);
+      color: #6ee7b7;
+      border: 1px solid var(--success-border);
+    }
+
+    .btn-ghost {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .divider-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin: 18px 0 12px;
+    }
+
+    .divider-text::before, .divider-text::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      text-align: left;
+      transition: border-color 0.15s ease;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .quick-role {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .quick-cred {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .login-error {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #fca5a5;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .demo-footnote {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .topbar-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .role-badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .role-admin {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .role-staff {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 16px 16px calc(24px + var(--safe-bottom));
+    }
+
+    .main-content.has-nav {
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .search-hero-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .search-hero-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .search-box-input {
+      height: 52px;
+      font-size: 17px;
+      border-radius: 12px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .chip-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      width: 100%;
+    }
+
+    .chip-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .chip-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Search Results */
+    .result-summary {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 4px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .result-card {
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--border);
+      animation: fadeIn 0.16s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-red {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.16), rgba(127, 29, 29, 0.12));
+      border-color: var(--danger);
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.14);
+    }
+
+    .result-amber {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.14), rgba(120, 53, 15, 0.08));
+      border-color: var(--warning);
+    }
+
+    .result-green {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14), rgba(6, 78, 59, 0.08));
+      border-color: var(--success);
+    }
+
+    .result-neutral {
+      background: var(--surface);
+      border-color: var(--border);
+      text-align: center;
+      padding: 28px 18px;
+      color: var(--text-muted);
+    }
+
+    .result-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .result-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .result-red .result-icon {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+
+    .result-amber .result-icon {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+    }
+
+    .result-green .result-icon {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+
+    .status-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .result-red .status-tag {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .result-amber .status-tag {
+      background: var(--warning);
+      color: #111827;
+    }
+
+    .result-green .status-tag {
+      background: var(--success);
+      color: #06281e;
+    }
+
+    .result-name {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .result-red .result-name {
+      color: #fecaca;
+    }
+
+    .result-amber .result-name {
+      color: #fde68a;
+    }
+
+    .result-green .result-name {
+      color: #a7f3d0;
+    }
+
+    .result-detail {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      color: var(--text);
+      display: grid;
+      gap: 4px;
+    }
+
+    .result-detail-muted {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .notice-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 8px;
+    }
+
+    /* Admin Stats & List */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .kpi-num {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .kpi-red { color: #f87171; }
+    .kpi-amber { color: #fbbf24; }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .record-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--danger);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+
+    .record-item.cleared {
+      border-left-color: var(--warning);
+      opacity: 0.88;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .record-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .record-item.active-flag .record-name {
+      color: #fecaca;
+    }
+
+    .record-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      flex-wrap: wrap;
+    }
+
+    .badge-mini {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-red {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border: 1px solid var(--danger-border);
+    }
+
+    .badge-amber {
+      background: var(--warning-soft);
+      color: #fcd34d;
+      border: 1px solid var(--warning-border);
+    }
+
+    /* Settings toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: #2c384f;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Audit Log */
+    .log-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .log-action {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .log-time {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Bottom Navigation (Admin) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(18, 24, 38, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      z-index: 25;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: 10px;
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .nav-btn.active {
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    @media (min-width: 540px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 20px 18px calc(18px + var(--safe-bottom));
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .modal-footer .btn {
+      flex: 1;
+    }
+
+    .guide-step {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .guide-step strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .guide-step ol {
+      padding-left: 18px;
+      color: var(--text-muted);
+      display: grid;
+      gap: 4px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      animation: slideDown 0.18s ease;
+    }
+
+    .toast.success { border-color: var(--success); }
+    .toast.error { border-color: var(--danger); }
+    .toast.warning { border-color: var(--warning); }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    .code-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .muted-small {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Login View -->
+    <section id="loginView" class="login-screen">
+      <div class="login-card">
+        <div class="brand-row">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M12 8v4"/>
+              <path d="M12 16h.01"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">ระบบตรวจสอบรายชื่อลูกค้า</h1>
+            <div class="brand-sub">
+              <span>ใช้งานภายในร้านเท่านั้น</span>
+              <span class="pill-demo">HTML5 DEMO</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="loginError" class="login-error hidden" role="alert"></div>
+
+        <form id="loginForm" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="loginUsername">ชื่อผู้ใช้</label>
+            <input id="loginUsername" class="input-field" type="text" placeholder="staff หรือ admin" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">รหัสผ่าน</label>
+            <div class="input-wrap">
+              <input id="loginPassword" class="input-field with-right-btn" type="password" placeholder="กรอกรหัสผ่าน" required>
+              <button type="button" id="togglePwdBtn" class="input-right-btn" aria-label="แสดงหรือซ่อนรหัสผ่าน">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
+        </form>
+
+        <div class="divider-text">เข้าสู่ระบบด่วนสำหรับทดสอบ</div>
+
+        <div class="quick-grid">
+          <button type="button" class="quick-btn" data-quick-user="staff" data-quick-pass="0000">
+            <span class="quick-role">พนักงาน (ค้นหาอย่างเดียว)</span>
+            <span class="quick-cred">staff / 0000</span>
+          </button>
+          <button type="button" class="quick-btn" data-quick-user="admin" data-quick-pass="1234">
+            <span class="quick-role">แอดมิน (จัดการรายชื่อ)</span>
+            <span class="quick-cred">admin / 1234</span>
+          </button>
+        </div>
+
+        <p class="demo-footnote">
+          เวอร์ชันเดโมนี้เก็บข้อมูลไว้ใน <span class="code-inline">localStorage</span> ของเบราว์เซอร์เครื่องนี้เท่านั้น เมื่อนำขึ้นใช้งานจริงควรเชื่อมฐานข้อมูลฝั่งเซิร์ฟเวอร์ เช่น Supabase พร้อมระบบสิทธิ์ RLS
+        </p>
+      </div>
+    </section>
+
+    <!-- Main App View -->
+    <div id="appView" class="hidden">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-logo" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <circle cx="12" cy="11" r="2.5"/>
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <div class="topbar-title">เช็คประวัติลูกค้า</div>
+            <div class="topbar-meta">
+              <span id="headerUserLabel">staff</span>
+              <span id="headerRoleBadge" class="role-badge role-staff">STAFF</span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="installGuideBtn" class="icon-btn" title="วิธีติดตั้งบนมือถือ" aria-label="วิธีติดตั้งบนมือถือ">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="2" width="12" height="20" rx="2"/>
+              <path d="M12 18h.01"/>
+            </svg>
+          </button>
+          <button type="button" id="logoutBtn" class="icon-btn" title="ออกจากระบบ" aria-label="ออกจากระบบ">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="main-content">
+        <!-- Tab 1: Search -->
+        <section id="tabSearch">
+          <div class="card">
+            <h2 class="search-hero-title">ตรวจสอบชื่อลูกค้า</h2>
+            <p class="search-hero-sub">พิมพ์ชื่อ นามสกุล หรือบางส่วน ระบบจะตัดคำนำหน้า (นาย/นาง/นางสาว) และช่องว่างเกินให้อัตโนมัติ</p>
+
+            <div class="input-wrap">
+              <span class="input-left-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </span>
+              <input
+                id="searchInput"
+                class="input-field search-box-input with-left-icon with-right-btn"
+                type="text"
+                placeholder="เช่น ศุภกร จงเจริญ หรือ ทับทิม"
+                autocomplete="off"
+                enterkeyhint="search"
+              >
+              <button type="button" id="clearSearchBtn" class="input-right-btn hidden" aria-label="ล้างคำค้นหา">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="chip-row">
+              <span class="chip-label">ตัวอย่างทดสอบเดโม (กดเพื่อทดลองค้นหา)</span>
+              <button type="button" class="chip-btn" data-sample="นาย  ทับทิม   อ้อมวงษ์">นาย  ทับทิม   อ้อมวงษ์</button>
+              <button type="button" class="chip-btn" data-sample="จงเจริญ">จงเจริญ</button>
+              <button type="button" class="chip-btn" data-sample="สมชาย ใจดี">สมชาย ใจดี</button>
+            </div>
+          </div>
+
+          <div id="searchResults"></div>
+
+          <div class="notice-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;color:var(--text-dim);">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span>ข้อมูลเพื่อการตรวจสอบภายในร้านเท่านั้น บัญชีพนักงานสามารถค้นหาทีละรายชื่อได้และไม่สามารถดูรายชื่อทั้งหมดหรือแก้ไขข้อมูลได้</span>
+          </div>
+        </section>
+
+        <!-- Tab 2: Admin Manage -->
+        <section id="tabManage" class="hidden">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div id="kpiTotal" class="kpi-num">0</div>
+              <div class="kpi-label">ทั้งหมด</div>
+            </div>
+            <div class="kpi-card">
+              <div id="kpiActive" class="kpi-num kpi-red">0</div>
+              <div class="kpi-label">ติดสถานะเสีย</div>
+            </div>
+            <div class="kpi-card">
+              <div id="kpiCleared" class="kpi-num kpi-amber">0</div>
+              <div class="kpi-label">ปลดสถานะแล้ว</div>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <button type="button" id="openAddModalBtn" class="btn btn-primary" style="flex:1;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              เพิ่มรายชื่อลูกค้า
+            </button>
+          </div>
+
+          <div class="card" style="padding:14px;">
+            <div class="input-wrap" style="margin-bottom:10px;">
+              <span class="input-left-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </span>
+              <input id="adminFilterInput" class="input-field with-left-icon" type="text" placeholder="กรองรายชื่อในระบบ..." style="padding-top:10px;padding-bottom:10px;font-size:15px;">
+            </div>
+
+            <div class="filter-pills">
+              <button type="button" class="filter-pill active" data-filter="all">ทั้งหมด</button>
+              <button type="button" class="filter-pill" data-filter="flagged">ติดสถานะเสีย (แดง)</button>
+              <button type="button" class="filter-pill" data-filter="cleared">ปลดสถานะแล้ว</button>
+            </div>
+
+            <div id="adminList"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-subtitle">จัดการข้อมูลและส่งออก</div>
+            <div class="toggle-row">
+              <div>
+                <div style="font-size:13px;font-weight:500;">แสดงรายชื่อที่ปลดสถานะแล้วให้พนักงานเห็น</div>
+                <div class="muted-small">ปิดไว้จะขึ้นสีเขียวปกติหากแอดมินปลดสถานะแล้ว</div>
+              </div>
+              <label class="switch" aria-label="แสดงรายชื่อที่ปลดสถานะแล้วให้พนักงานเห็น">
+                <input id="staffShowClearedToggle" type="checkbox">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="action-grid">
+              <button type="button" id="openImportBtn" class="btn btn-ghost btn-sm">นำเข้าหลายรายชื่อ</button>
+              <button type="button" id="exportCsvBtn" class="btn btn-ghost btn-sm">ส่งออก CSV (Excel)</button>
+            </div>
+            <button type="button" id="resetDemoBtn" class="btn btn-danger-soft btn-sm btn-block" style="margin-top:8px;">รีเซ็ตข้อมูลเดโม (คืนค่า 17 รายชื่อ)</button>
+          </div>
+        </section>
+
+        <!-- Tab 3: Admin Audit Logs -->
+        <section id="tabLogs" class="hidden">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div class="section-subtitle">ประวัติการแก้ไขข้อมูล (Audit Log)</div>
+              <div class="muted-small">บันทึกการเพิ่ม แก้ไข ปลดสถานะ และลบรายชื่อ</div>
+            </div>
+            <button type="button" id="clearLogsBtn" class="btn btn-ghost btn-sm">ล้างประวัติ</button>
+          </div>
+          <div id="auditLogList"></div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation (Admin Only) -->
+      <nav id="adminNav" class="bottom-nav hidden" aria-label="เมนูผู้ดูแลระบบ">
+        <button type="button" class="nav-btn active" data-tab="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>ค้นหา</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="manage">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>จัดการรายชื่อ</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="logs">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 8v4l3 3"/>
+            <circle cx="12" cy="12" r="10"/>
+          </svg>
+          <span>ประวัติ</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Add / Edit Customer Modal -->
+  <div id="customerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="customerModalTitle" class="modal-title">เพิ่มรายชื่อลูกค้า</h3>
+        <button type="button" class="icon-btn" data-close-modal="customerModal" aria-label="ปิดหน้าต่าง" style="width:32px;height:32px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="customerForm">
+        <input id="editCustomerId" type="hidden">
+        <div class="form-group">
+          <label class="form-label" for="customerNameInput">ชื่อ-นามสกุล</label>
+          <input id="customerNameInput" class="input-field" type="text" placeholder="เช่น สมหญิง ทดสอบ" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="customerStatusSelect">สถานะ</label>
+          <select id="customerStatusSelect" class="select-field">
+            <option value="flagged">ไม่ผ่าน / ประวัติเสีย (ขึ้นตัวแดง)</option>
+            <option value="cleared">ปลดสถานะแล้ว (เคลียร์ประวัติ)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="customerReasonInput">หมายเหตุ / สาเหตุ (ไม่บังคับ)</label>
+          <textarea id="customerReasonInput" class="textarea-field" rows="3" placeholder="เช่น ขาดส่งงวด, เคยค้างชำระ"></textarea>
+        </div>
+        <div id="customerFormError" class="login-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="customerModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk Import Modal -->
+  <div id="importModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="importModalTitle" class="modal-title">นำเข้าหลายรายชื่อ</h3>
+        <button type="button" class="icon-btn" data-close-modal="importModal" aria-label="ปิดหน้าต่าง" style="width:32px;height:32px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="muted-small" style="margin-bottom:10px;">วางรายชื่อบรรทัดละ 1 ชื่อ หรือเลือกไฟล์ <span class="code-inline">.csv / .txt</span> ระบบจะข้ามรายชื่อที่มีอยู่แล้วอัตโนมัติ</p>
+      <div class="form-group">
+        <input id="importFileInput" type="file" accept=".csv,.txt" class="input-field" style="font-size:13px;padding:10px;">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="importTextarea">หรือวางข้อความรายชื่อ</label>
+        <textarea id="importTextarea" class="textarea-field" rows="6" placeholder="ชื่อ นามสกุล 1&#10;ชื่อ นามสกุล 2"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="importModal">ยกเลิก</button>
+        <button type="button" id="confirmImportBtn" class="btn btn-primary">นำเข้าข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="confirmModalTitle" class="modal-title">ยืนยันการทำงาน</h3>
+      </div>
+      <p id="confirmModalMessage" style="font-size:14px;color:var(--text-muted);line-height:1.55;"></p>
+      <div class="modal-footer">
+        <button type="button" id="confirmCancelBtn" class="btn btn-ghost">ยกเลิก</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal -->
+  <div id="installModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="installModalTitle" class="modal-title">ติดตั้งไว้บนหน้าจอมือถือ (PWA)</h3>
+        <button type="button" class="icon-btn" data-close-modal="installModal" aria-label="ปิดหน้าต่าง" style="width:32px;height:32px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <button type="button" id="pwaInstallPromptBtn" class="btn btn-primary btn-block hidden" style="margin-bottom:12px;">ติดตั้งแอปลงหน้าจอทันที</button>
+      <div class="guide-step">
+        <strong>Android (Google Chrome)</strong>
+        <ol>
+          <li>เปิดลิงก์ Netlify นี้ใน Chrome</li>
+          <li>กดปุ่มเมนูจุด 3 จุด มุมขวาบน</li>
+          <li>เลือก "เพิ่มไปยังหน้าจอหลัก" หรือ "ติดตั้งแอป"</li>
+        </ol>
+      </div>
+      <div class="guide-step">
+        <strong>iPhone / iPad (Safari)</strong>
+        <ol>
+          <li>เปิดลิงก์ Netlify นี้ใน Safari</li>
+          <li>กดปุ่มแชร์ (Share) ด้านล่างจอ</li>
+          <li>เลือก "เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</li>
+        </ol>
+      </div>
+      <button type="button" class="btn btn-ghost btn-block" data-close-modal="installModal">เข้าใจแล้ว</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'customer_check_demo_v2';
+      const SESSION_KEY = 'customer_check_demo_session_v2';
+
+      const DEMO_USERS = {
+        staff: { password: '0000', role: 'staff', label: 'พนักงานร้าน' },
+        admin: { password: '1234', role: 'admin', label: 'ผู้ดูแลระบบ' }
+      };
+
+      const INITIAL_NAMES = [
+      "ทับทิม อ้อมวงษ์",
+      "รุ่งนภา ห่นกลอย",
+      "ศุภกร จงเจริญ",
+      "กัญญากร เดิมกายา",
+      "มลทิลา สายพันธ์",
+      "อภิภัฒน์ ปานศิลป์",
+      "สุริยา เกิดสงค์",
+      "วิชุดา กุลเชิน",
+      "สวพล การณรงค์",
+      "วรนันท์ ดอกไม้วัน",
+      "วารุณีย์ แชเดียว",
+      "วิมลวรรณ นพน้อม",
+      "มณีพุทธ เพชรพุ่ม",
+      "ลักษณา กุมารสิทธิ์",
+      "สุประวีณ์ อิ่มสุรยวงดิ์",
+      "มยุรี เช็กชืนกุล",
+      "เตือนใจ ศรีสมุทรนาค"
+];
+
+      const THAI_PREFIXES = [
+        'ว่าที่ร้อยตรี', 'ว่าที่ร.ต.', 'นางสาว', 'น.ส.', 'น.ส',
+        'เด็กชาย', 'เด็กหญิง', 'ด.ช.', 'ด.ช', 'ด.ญ.', 'ด.ญ',
+        'คุณนาย', 'นาย', 'นาง', 'คุณ', 'ร.ต.', 'mr.', 'mrs.', 'ms.', 'miss'
+      ];
+
+      let state = loadState();
+      let session = loadSession();
+      let activeTab = 'search';
+      let adminFilter = 'all';
+      let deferredPrompt = null;
+      let confirmCallback = null;
+
+      // Utility: normalize Thai full name
+      function normalizeThaiName(raw) {
+        if (!raw) return { clean: '', compact: '' };
+        let s = String(raw).normalize('NFC')
+          .replace(/[\u200B-\u200D\uFEFF]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        let changed = true;
+        while (changed && s.length > 0) {
+          changed = false;
+          const lower = s.toLowerCase();
+          for (const prefix of THAI_PREFIXES) {
+            if (lower.startsWith(prefix)) {
+              const rest = s.slice(prefix.length);
+              if (prefix.endsWith('.') || rest === '' || rest.startsWith(' ') || prefix.length >= 3) {
+                // Only strip Thai prefix safely if followed by space or known title
+                if (prefix === 'นาย' || prefix === 'นาง' || prefix === 'คุณ') {
+                  // Avoid stripping if part of a rare first name without boundary unless followed by space/length>5
+                  if (rest.startsWith(' ') || rest.length >= 4) {
+                    s = rest.trimStart();
+                    changed = true;
+                    break;
+                  }
+                } else {
+                  s = rest.trimStart();
+                  changed = true;
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        s = s.replace(/\s+/g, ' ').trim();
+        return {
+          clean: s.toLowerCase(),
+          compact: s.replace(/\s+/g, '').toLowerCase()
+        };
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function nowIso() {
+        return new Date().toISOString();
+      }
+
+      function formatDateTime(iso) {
+        try {
+          const d = new Date(iso);
+          return d.toLocaleString('th-TH', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch {
+          return iso || '-';
+        }
+      }
+
+      function buildInitialState() {
+        const ts = nowIso();
+        return {
+          records: INITIAL_NAMES.map((name, idx) => {
+            const norm = normalizeThaiName(name);
+            return {
+              id: 'rec_' + (idx + 1).toString().padStart(3, '0') + '_' + Math.random().toString(36).slice(2, 6),
+              fullName: name,
+              cleanName: norm.clean,
+              compactName: norm.compact,
+              status: 'flagged',
+              reason: 'ประวัติลูกค้าเสีย (ข้อมูลตั้งต้นเดโม)',
+              createdAt: ts,
+              updatedAt: ts,
+              updatedBy: 'system'
+            };
+          }),
+          logs: [
+            {
+              id: 'log_init',
+              action: 'INIT',
+              actor: 'system',
+              target: 'ข้อมูลตั้งต้น',
+              detail: 'โหลดรายชื่อลูกค้าเสียเริ่มต้น ' + INITIAL_NAMES.length + ' รายชื่อ',
+              at: ts
+            }
+          ],
+          settings: {
+            staffSeeCleared: false
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildInitialState();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.records)) return buildInitialState();
+          parsed.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+          parsed.settings = Object.assign({ staffSeeCleared: false }, parsed.settings || {});
+          return parsed;
+        } catch {
+          return buildInitialState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('ไม่สามารถบันทึกข้อมูลลงเครื่องได้', 'error');
+        }
+      }
+
+      function loadSession() {
+        try {
+          const raw = sessionStorage.getItem(SESSION_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch {
+          return null;
+        }
+      }
+
+      function saveSession(obj) {
+        session = obj;
+        try {
+          if (obj) sessionStorage.setItem(SESSION_KEY, JSON.stringify(obj));
+          else sessionStorage.removeItem(SESSION_KEY);
+        } catch {}
+      }
+
+      function addLog(action, target, detail) {
+        state.logs.unshift({
+          id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          action: action,
+          actor: session ? session.username : 'system',
+          target: target,
+          detail: detail || '',
+          at: nowIso()
+        });
+        if (state.logs.length > 200) state.logs.length = 200;
+      }
+
+      function showToast(msg, type = 'info') {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast ' + type;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2500);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      function showConfirm(title, message, okLabel, okClass, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        const okBtn = document.getElementById('confirmOkBtn');
+        okBtn.textContent = okLabel || 'ยืนยัน';
+        okBtn.className = 'btn ' + (okClass || 'btn-danger');
+        confirmCallback = onConfirm;
+        openModal('confirmModal');
+      }
+
+      // Auth & Render
+      function renderShell() {
+        const loginView = document.getElementById('loginView');
+        const appView = document.getElementById('appView');
+        const adminNav = document.getElementById('adminNav');
+        const mainContent = document.getElementById('mainContent');
+
+        if (!session) {
+          loginView.classList.remove('hidden');
+          appView.classList.add('hidden');
+          return;
+        }
+
+        loginView.classList.add('hidden');
+        appView.classList.remove('hidden');
+
+        document.getElementById('headerUserLabel').textContent = session.username;
+        const badge = document.getElementById('headerRoleBadge');
+        if (session.role === 'admin') {
+          badge.textContent = 'ADMIN';
+          badge.className = 'role-badge role-admin';
+          adminNav.classList.remove('hidden');
+          mainContent.classList.add('has-nav');
+        } else {
+          badge.textContent = 'STAFF';
+          badge.className = 'role-badge role-staff';
+          adminNav.classList.add('hidden');
+          mainContent.classList.remove('has-nav');
+          activeTab = 'search';
+        }
+
+        switchTab(activeTab);
+        renderSearchResults();
+      }
+
+      function switchTab(tab) {
+        if (session && session.role !== 'admin') tab = 'search';
+        activeTab = tab;
+
+        document.getElementById('tabSearch').classList.toggle('hidden', tab !== 'search');
+        document.getElementById('tabManage').classList.toggle('hidden', tab !== 'manage');
+        document.getElementById('tabLogs').classList.toggle('hidden', tab !== 'logs');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+
+        if (tab === 'manage') renderAdminList();
+        if (tab === 'logs') renderLogs();
+      }
+
+      // Search Engine
+      function renderSearchResults() {
+        const container = document.getElementById('searchResults');
+        const input = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('clearSearchBtn');
+        const raw = input.value;
+        clearBtn.classList.toggle('hidden', raw.length === 0);
+
+        const norm = normalizeThaiName(raw);
+        if (!raw.trim()) {
+          container.innerHTML = `
+            <div class="result-card result-neutral">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 10px;opacity:0.65;">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <div style="font-size:14px;font-weight:600;color:var(--text);">พร้อมตรวจสอบรายชื่อ</div>
+              <div style="font-size:12px;margin-top:4px;">พิมพ์ชื่อหรือนามสกุลอย่างน้อย 2 ตัวอักษรเพื่อค้นหา</div>
+            </div>
+          `;
+          return;
+        }
+
+        if (norm.compact.length < 2) {
+          container.innerHTML = `
+            <div class="result-card result-neutral">
+              <div style="font-size:13px;">กรุณาพิมพ์อย่างน้อย 2 ตัวอักษรเพื่อความแม่นยำ</div>
+            </div>
+          `;
+          return;
+        }
+
+        const isAdmin = session && session.role === 'admin';
+        const showCleared = isAdmin || state.settings.staffSeeCleared;
+
+        const matches = state.records.filter(rec => {
+          if (!showCleared && rec.status !== 'flagged') return false;
+          const rCompact = rec.compactName || normalizeThaiName(rec.fullName).compact;
+          const rClean = rec.cleanName || normalizeThaiName(rec.fullName).clean;
+          return rCompact.includes(norm.compact) || rClean.includes(norm.clean);
+        }).sort((a, b) => {
+          // Flagged first, exact match first
+          if (a.status !== b.status) return a.status === 'flagged' ? -1 : 1;
+          const ae = a.compactName === norm.compact ? 0 : 1;
+          const be = b.compactName === norm.compact ? 0 : 1;
+          return ae - be;
+        });
+
+        if (matches.length === 0) {
+          container.innerHTML = `
+            <div class="result-card result-green">
+              <div class="result-head">
+                <div class="result-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <polyline points="9 12 11 14 15 10"/>
+                  </svg>
+                </div>
+                <div style="min-width:0;flex:1;">
+                  <span class="status-tag">ไม่พบประวัติเสีย</span>
+                  <div class="result-name">${escapeHtml(raw.trim())}</div>
+                  <div class="result-detail-muted" style="margin-top:4px;color:#d1fae5;">คำค้นหลังคลีน: "${escapeHtml(norm.clean)}"</div>
+                </div>
+              </div>
+              <div class="result-detail">
+                <div>ไม่พบรายชื่อนี้ในรายการลูกค้าเสียที่ใช้งานอยู่ในระบบ</div>
+                <div class="result-detail-muted">หมายเหตุ: ตรวจสอบเฉพาะฐานข้อมูลภายในร้านเท่านั้น โปรดพิจารณาเอกสารประกอบเพิ่มเติมตามขั้นตอนปกติ</div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const summaryHtml = `
+          <div class="result-summary">
+            <span>ผลการค้นหาสำหรับ "${escapeHtml(norm.clean)}"</span>
+            <span>พบ ${matches.length} รายชื่อ</span>
+          </div>
+        `;
+
+        const cardsHtml = matches.map(rec => {
+          const isFlagged = rec.status === 'flagged';
+          const cls = isFlagged ? 'result-red' : 'result-amber';
+          const tag = isFlagged ? 'ไม่ผ่านเกณฑ์ / พบประวัติเสีย' : 'เคยมีประวัติ (ปลดสถานะแล้ว)';
+          const iconSvg = isFlagged
+            ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+            : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+          return `
+            <div class="result-card ${cls}">
+              <div class="result-head">
+                <div class="result-icon" aria-hidden="true">${iconSvg}</div>
+                <div style="min-width:0;flex:1;">
+                  <span class="status-tag">${tag}</span>
+                  <div class="result-name">${escapeHtml(rec.fullName)}</div>
+                </div>
+              </div>
+              <div class="result-detail">
+                <div><strong>หมายเหตุ:</strong> ${escapeHtml(rec.reason || '-')}</div>
+                <div class="result-detail-muted">อัปเดตล่าสุด: ${formatDateTime(rec.updatedAt)} โดย ${escapeHtml(rec.updatedBy)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = summaryHtml + cardsHtml;
+      }
+
+      // Admin List
+      function renderAdminList() {
+        const total = state.records.length;
+        const flagged = state.records.filter(r => r.status === 'flagged').length;
+        const cleared = total - flagged;
+
+        document.getElementById('kpiTotal').textContent = total;
+        document.getElementById('kpiActive').textContent = flagged;
+        document.getElementById('kpiCleared').textContent = cleared;
+        document.getElementById('staffShowClearedToggle').checked = !!state.settings.staffSeeCleared;
+
+        const q = normalizeThaiName(document.getElementById('adminFilterInput').value);
+        const list = state.records.filter(r => {
+          if (adminFilter !== 'all' && r.status !== adminFilter) return false;
+          if (!q.compact) return true;
+          return r.compactName.includes(q.compact) || (r.reason || '').toLowerCase().includes(q.clean);
+        });
+
+        const el = document.getElementById('adminList');
+        if (list.length === 0) {
+          el.innerHTML = '<div class="empty-state">ไม่พบรายชื่อตามเงื่อนไขที่เลือก</div>';
+          return;
+        }
+
+        el.innerHTML = list.map(rec => {
+          const isFlagged = rec.status === 'flagged';
+          return `
+            <div class="record-item ${isFlagged ? 'active-flag' : 'cleared'}">
+              <div class="record-top">
+                <div style="min-width:0;">
+                  <div class="record-name">${escapeHtml(rec.fullName)}</div>
+                  <div class="record-meta">${escapeHtml(rec.reason || 'ไม่มีหมายเหตุ')}</div>
+                  <div class="record-meta">อัปเดต: ${formatDateTime(rec.updatedAt)} (${escapeHtml(rec.updatedBy)})</div>
+                </div>
+                <span class="badge-mini ${isFlagged ? 'badge-red' : 'badge-amber'}">${isFlagged ? 'ประวัติเสีย' : 'ปลดสถานะ'}</span>
+              </div>
+              <div class="record-actions">
+                <button type="button" class="btn btn-ghost btn-sm" data-act="edit" data-id="${rec.id}">แก้ไข</button>
+                <button type="button" class="btn ${isFlagged ? 'btn-warning-soft' : 'btn-success-soft'} btn-sm" data-act="toggle" data-id="${rec.id}">
+                  ${isFlagged ? 'ปลดสถานะ' : 'เปิดสถานะเสียกลับ'}
+                </button>
+                <button type="button" class="btn btn-danger-soft btn-sm" data-act="delete" data-id="${rec.id}">ลบถาวร</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderLogs() {
+        const el = document.getElementById('auditLogList');
+        if (state.logs.length === 0) {
+          el.innerHTML = '<div class="empty-state">ยังไม่มีประวัติการทำงาน</div>';
+          return;
+        }
+        const labelMap = {
+          INIT: 'เริ่มต้น',
+          LOGIN: 'เข้าสู่ระบบ',
+          ADD: 'เพิ่มรายชื่อ',
+          EDIT: 'แก้ไข',
+          CLEAR: 'ปลดสถานะ',
+          RESTORE: 'เปิดสถานะกลับ',
+          DELETE: 'ลบถาวร',
+          IMPORT: 'นำเข้าข้อมูล',
+          EXPORT: 'ส่งออก CSV',
+          RESET: 'รีเซ็ตเดโม',
+          SETTING: 'ตั้งค่าระบบ'
+        };
+        el.innerHTML = state.logs.map(log => `
+          <div class="log-item">
+            <div class="log-top">
+              <span class="log-action">${escapeHtml(labelMap[log.action] || log.action)}</span>
+              <span class="log-time">${formatDateTime(log.at)}</span>
+            </div>
+            <div style="font-weight:600;color:var(--text);">${escapeHtml(log.target)} <span style="font-weight:400;color:var(--text-dim);">โดย ${escapeHtml(log.actor)}</span></div>
+            ${log.detail ? `<div class="muted-small" style="margin-top:2px;">${escapeHtml(log.detail)}</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // CSV Export (UTF-8 with BOM for Excel Thai)
+      function csvEscape(v) {
+        const s = String(v ?? '');
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function exportCsv() {
+        const header = ['id', 'full_name', 'clean_name', 'status', 'reason', 'updated_at', 'updated_by'];
+        const rows = state.records.map(r => [
+          r.id, r.fullName, r.cleanName, r.status, r.reason || '', r.updatedAt, r.updatedBy
+        ].map(csvEscape).join(','));
+        const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'customers-blacklist-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        addLog('EXPORT', 'ไฟล์ CSV', 'ส่งออกทั้งหมด ' + state.records.length + ' รายชื่อ');
+        saveState();
+        showToast('ส่งออกไฟล์ CSV เรียบร้อย', 'success');
+      }
+
+      // Events: Login
+      document.getElementById('togglePwdBtn').addEventListener('click', () => {
+        const inp = document.getElementById('loginPassword');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+        const password = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('loginError');
+
+        const user = DEMO_USERS[username];
+        if (!user || user.password !== password) {
+          errEl.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (เดโม: staff/0000 หรือ admin/1234)';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        saveSession({ username: username, role: user.role, label: user.label });
+        addLog('LOGIN', username, 'เข้าสู่ระบบสิทธิ์ ' + user.role.toUpperCase());
+        saveState();
+        document.getElementById('loginPassword').value = '';
+        renderShell();
+        showToast('เข้าสู่ระบบในฐานะ ' + user.label, 'success');
+      });
+
+      document.querySelectorAll('[data-quick-user]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('loginUsername').value = btn.dataset.quickUser;
+          document.getElementById('loginPassword').value = btn.dataset.quickPass;
+          document.getElementById('loginForm').requestSubmit();
+        });
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        saveSession(null);
+        document.getElementById('searchInput').value = '';
+        renderShell();
+        showToast('ออกจากระบบแล้ว', 'info');
+      });
+
+      // Events: Nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Events: Search
+      document.getElementById('searchInput').addEventListener('input', renderSearchResults);
+      document.getElementById('clearSearchBtn').addEventListener('click', () => {
+        const inp = document.getElementById('searchInput');
+        inp.value = '';
+        inp.focus();
+        renderSearchResults();
+      });
+
+      document.querySelectorAll('[data-sample]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('searchInput');
+          inp.value = btn.dataset.sample;
+          renderSearchResults();
+        });
+      });
+
+      // Events: Admin List & Filters
+      document.getElementById('adminFilterInput').addEventListener('input', renderAdminList);
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          adminFilter = pill.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+          renderAdminList();
+        });
+      });
+
+      document.getElementById('openAddModalBtn').addEventListener('click', () => {
+        document.getElementById('customerModalTitle').textContent = 'เพิ่มรายชื่อลูกค้า';
+        document.getElementById('editCustomerId').value = '';
+        document.getElementById('customerNameInput').value = '';
+        document.getElementById('customerStatusSelect').value = 'flagged';
+        document.getElementById('customerReasonInput').value = '';
+        document.getElementById('customerFormError').classList.add('hidden');
+        openModal('customerModal');
+        setTimeout(() => document.getElementById('customerNameInput').focus(), 50);
+      });
+
+      document.getElementById('customerForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!session || session.role !== 'admin') return;
+
+        const id = document.getElementById('editCustomerId').value;
+        const fullName = document.getElementById('customerNameInput').value.replace(/\s+/g, ' ').trim();
+        const status = document.getElementById('customerStatusSelect').value;
+        const reason = document.getElementById('customerReasonInput').value.trim();
+        const errEl = document.getElementById('customerFormError');
+        const norm = normalizeThaiName(fullName);
+
+        if (!norm.compact) {
+          errEl.textContent = 'กรุณากรอกชื่อ-นามสกุลให้ถูกต้อง';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const duplicate = state.records.find(r => r.compactName === norm.compact && r.id !== id);
+        if (duplicate) {
+          errEl.textContent = 'พบรายชื่อนี้อยู่ในระบบแล้ว: ' + duplicate.fullName;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        errEl.classList.add('hidden');
+        const ts = nowIso();
+
+        if (id) {
+          const rec = state.records.find(r => r.id === id);
+          if (rec) {
+            rec.fullName = fullName;
+            rec.cleanName = norm.clean;
+            rec.compactName = norm.compact;
+            rec.status = status;
+            rec.reason = reason;
+            rec.updatedAt = ts;
+            rec.updatedBy = session.username;
+            addLog('EDIT', fullName, 'สถานะ: ' + (status === 'flagged' ? 'ประวัติเสีย' : 'ปลดสถานะ'));
+            showToast('แก้ไขข้อมูลเรียบร้อย', 'success');
+          }
+        } else {
+          state.records.unshift({
+            id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            fullName: fullName,
+            cleanName: norm.clean,
+            compactName: norm.compact,
+            status: status,
+            reason: reason || (status === 'flagged' ? 'ระบุโดยแอดมิน' : ''),
+            createdAt: ts,
+            updatedAt: ts,
+            updatedBy: session.username
+          });
+          addLog('ADD', fullName, reason || 'เพิ่มผ่านหน้า Admin');
+          showToast('เพิ่มรายชื่อเรียบร้อย', 'success');
+        }
+
+        saveState();
+        closeModal('customerModal');
+        renderAdminList();
+        renderSearchResults();
+      });
+
+      document.getElementById('adminList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn || !session || session.role !== 'admin') return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        const rec = state.records.find(r => r.id === id);
+        if (!rec) return;
+
+        if (act === 'edit') {
+          document.getElementById('customerModalTitle').textContent = 'แก้ไขรายชื่อลูกค้า';
+          document.getElementById('editCustomerId').value = rec.id;
+          document.getElementById('customerNameInput').value = rec.fullName;
+          document.getElementById('customerStatusSelect').value = rec.status;
+          document.getElementById('customerReasonInput').value = rec.reason || '';
+          document.getElementById('customerFormError').classList.add('hidden');
+          openModal('customerModal');
+        } else if (act === 'toggle') {
+          const willClear = rec.status === 'flagged';
+          rec.status = willClear ? 'cleared' : 'flagged';
+          rec.updatedAt = nowIso();
+          rec.updatedBy = session.username;
+          addLog(willClear ? 'CLEAR' : 'RESTORE', rec.fullName, willClear ? 'ปลดสถานะชั่วคราว (Soft Delete)' : 'เปิดสถานะประวัติเสียกลับ');
+          saveState();
+          renderAdminList();
+          renderSearchResults();
+          showToast(willClear ? 'ปลดสถานะเรียบร้อย' : 'เปิดสถานะเสียกลับเรียบร้อย', 'success');
+        } else if (act === 'delete') {
+          showConfirm(
+            'ลบรายชื่อถาวร',
+            'ต้องการลบ "' + rec.fullName + '" ออกจากระบบเดโมถาวรหรือไม่? การลบนี้ย้อนกลับไม่ได้ (ยกเว้นรีเซ็ตข้อมูลเดโม)',
+            'ลบถาวร',
+            'btn-danger',
+            () => {
+              state.records = state.records.filter(r => r.id !== id);
+              addLog('DELETE', rec.fullName, 'ลบถาวรออกจากรายการ');
+              saveState();
+              renderAdminList();
+              renderSearchResults();
+              showToast('ลบรายชื่อเรียบร้อย', 'success');
+            }
+          );
+        }
+      });
+
+      // Settings / Bulk / Export / Reset
+      document.getElementById('staffShowClearedToggle').addEventListener('change', e => {
+        if (!session || session.role !== 'admin') return;
+        state.settings.staffSeeCleared = e.target.checked;
+        addLog('SETTING', 'สิทธิ์การแสดงผล', 'แสดงชื่อที่ปลดสถานะให้พนักงานเห็น: ' + (e.target.checked ? 'เปิด' : 'ปิด'));
+        saveState();
+        renderSearchResults();
+        showToast('บันทึกการตั้งค่าแล้ว', 'success');
+      });
+
+      document.getElementById('openImportBtn').addEventListener('click', () => {
+        document.getElementById('importTextarea').value = '';
+        document.getElementById('importFileInput').value = '';
+        openModal('importModal');
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById('importTextarea').value = String(ev.target.result || '');
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      document.getElementById('confirmImportBtn').addEventListener('click', () => {
+        if (!session || session.role !== 'admin') return;
+        const rawText = document.getElementById('importTextarea').value;
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let added = 0;
+        let skipped = 0;
+        const ts = nowIso();
+
+        lines.forEach((line, idx) => {
+          // Support simple CSV where name might be in 1st or 2nd column (exported CSV)
+          let parts = line.split(',').map(p => p.replace(/^"|"$/g, '').trim());
+          let name = parts[0];
+          if (idx === 0 && (name.toLowerCase() === 'id' || name.toLowerCase() === 'full_name' || name === 'ชื่อ')) {
+            return;
+          }
+          if (parts.length >= 2 && parts[0].startsWith('rec_')) {
+            name = parts[1];
+          }
+          const norm = normalizeThaiName(name);
+          if (!norm.compact) return;
+          if (state.records.some(r => r.compactName === norm.compact)) {
+            skipped++;
+            return;
+          }
+          state.records.unshift({
+            id: 'rec_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+            fullName: name.replace(/\s+/g, ' ').trim(),
+            cleanName: norm.clean,
+            compactName: norm.compact,
+            status: 'flagged',
+            reason: 'นำเข้าแบบชุด',
+            createdAt: ts,
+            updatedAt: ts,
+            updatedBy: session.username
+          });
+          added++;
+        });
+
+        addLog('IMPORT', 'นำเข้าหลายรายชื่อ', 'เพิ่มใหม่ ' + added + ' รายชื่อ, ข้ามซ้ำ ' + skipped + ' รายชื่อ');
+        saveState();
+        closeModal('importModal');
+        renderAdminList();
+        renderSearchResults();
+        showToast('เพิ่ม ' + added + ' รายชื่อ (ข้ามซ้ำ ' + skipped + ')', added > 0 ? 'success' : 'warning');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        showConfirm(
+          'รีเซ็ตข้อมูลเดโม',
+          'ข้อมูลที่เพิ่มหรือแก้ไขไว้ในเบราว์เซอร์นี้จะถูกล้าง และคืนค่ากลับเป็นรายชื่อเริ่มต้น 17 รายชื่อ',
+          'รีเซ็ตข้อมูล',
+          'btn-danger',
+          () => {
+            state = buildInitialState();
+            addLog('RESET', 'ข้อมูลทั้งหมด', 'รีเซ็ตกลับเป็น 17 รายชื่อตั้งต้น');
+            saveState();
+            renderAdminList();
+            renderSearchResults();
+            showToast('รีเซ็ตข้อมูลเดโมเรียบร้อย', 'success');
+          }
+        );
+      });
+
+      document.getElementById('clearLogsBtn').addEventListener('click', () => {
+        showConfirm(
+          'ล้างประวัติการทำงาน',
+          'ต้องการล้าง Audit Log ทั้งหมดในเครื่องนี้หรือไม่?',
+          'ล้างประวัติ',
+          'btn-danger',
+          () => {
+            state.logs = [];
+            saveState();
+            renderLogs();
+            showToast('ล้างประวัติเรียบร้อย', 'success');
+          }
+        );
+      });
+
+      // Confirm modal buttons
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        confirmCallback = null;
+        closeModal('confirmModal');
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const cb = confirmCallback;
+        confirmCallback = null;
+        closeModal('confirmModal');
+        if (cb) cb();
+      });
+
+      // Close modal buttons & backdrop tap
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', e => {
+          if (e.target === backdrop) backdrop.classList.add('hidden');
+        });
+      });
+
+      // Install Guide / PWA Hook
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('pwaInstallPromptBtn').classList.remove('hidden');
+      });
+
+      document.getElementById('installGuideBtn').addEventListener('click', () => {
+        openModal('installModal');
+      });
+
+      document.getElementById('pwaInstallPromptBtn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          showToast('ติดตั้งแอปลงหน้าจอเรียบร้อย', 'success');
+        }
+        deferredPrompt = null;
+        document.getElementById('pwaInstallPromptBtn').classList.add('hidden');
+        closeModal('installModal');
+      });
+
+      // Register Service Worker safely (only HTTPS or localhost)
+      if ('serviceWorker' in navigator &&
+          (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      renderShell();
+    })();
+  </script>
+</body>
+</html>
